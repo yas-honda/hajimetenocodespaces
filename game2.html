@@ -55,6 +55,7 @@
     </div>
     <div class="holes" id="board"></div>
     <button class="start">はじめる</button>
+    <button id="reset">ハイスコアを消す</button>
 
     <script>
         const characters = [
@@ -65,6 +66,8 @@
 
         const board = document.getElementById("board");
         const scoreText = document.getElementById("score");
+        const hiKey = "game-hiscore";
+        let hiscore = Number(localStorage.getItem(hiKey)) || 0;
         let score = 0;
         let playing = true;
         const cellCount = 6;
@@ -80,6 +83,10 @@
             for (let j = characters.length - 1; j >= 0; j--) {
                 if (characters[j].position === cellNumber) {
                     score = score + 1;
+                    if (score > hiscore) {
+                        hiscore = score;
+                        localStorage.setItem(hiKey, hiscore);
+                    }
                     moveCharacter(characters[j]);
                     break;
                 }
@@ -107,11 +114,18 @@
 
                 board.appendChild(cell);
             }
-
-            scoreText.textContent = `スコア: ${score}`;
+            scoreText.textContent = `スコア: ${score}　ハイスコア: ${hiscore}`;
         }
 
+        document.getElementById("reset").addEventListener("click", function () {
+            localStorage.removeItem(hiKey);
+            hiscore = 0;
+            score = 0;
+            render();
+        });
+
         render();
+        
     </script>
 </body>
 
